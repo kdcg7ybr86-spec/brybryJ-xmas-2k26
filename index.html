@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Bryony's shopping experience</title>
+<meta name="claude:search" content="A playful Christmas present page for phones. A sister opens a gift, finds her chauffeur (her brother), picks a date and time for a shopping trip, chooses her drink and snack stops, and gets a trip ticket to send him. Looks like a ride-booking app crossed with a boarding pass, with snow and confetti.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one tall phone column, one question per screen, a fixed bottom dock with the main button. */
+:root{
+  --pine:#2b0f4a; --pine2:#431b6e; --tomato:#ff4fa3; --gold:#ffc83d; --mint:#9bf0c8; --paper:#fff2f7; --snow:#fff7ea;
+  --display:"Bagel Fat One","Trebuchet MS",sans-serif; --body:"DM Sans",system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 55% at 50% 0%,#6a25a8,transparent 70%) no-repeat,var(--pine);color:var(--snow);font-family:var(--body);font-size:16px;line-height:1.4;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;line-height:1.05}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#app{max-width:480px;margin:0 auto;min-height:100%;padding-top:env(safe-area-inset-top)}
+.btn{border:0;border-radius:999px;padding:16px 22px;font-weight:800;font-size:17px;background:var(--tomato);color:#fff;box-shadow:0 5px 0 #a3205f;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a3205f}
+.btn.alt{background:var(--gold);color:#3a2a00;box-shadow:0 5px 0 #b88a00}
+.btn.alt:active{box-shadow:0 1px 0 #b88a00}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.screen{display:none;padding:0 16px 130px}
+.screen.on{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dock{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;gap:10px;padding:26px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--pine) 38%);z-index:20}
+.dock .btn{flex:1}
+.dock .btn.back{flex:0 0 32%}
+.head small{display:block;color:var(--mint);font-weight:800;letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-bottom:4px}
+.head h2{font-size:32px;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+
+<!-- HUD: progress and brother's commentary -->
+<style>
+.hud{display:none;position:sticky;top:0;z-index:10;padding:10px 16px 8px;background:linear-gradient(var(--pine) 80%,transparent)}
+.hud.on{display:block}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:8px;border-radius:9px;background:#ffffff22;transition:background .3s}
+.steps i.done{background:var(--mint)}
+.steps i.now{background:var(--gold)}
+.say{margin-top:10px;display:flex;gap:10px;align-items:flex-start}
+.say .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:24px;border:3px solid var(--snow)}
+.say p{margin:0;background:var(--snow);color:#1a2a22;border-radius:6px 18px 18px 18px;padding:9px 13px;font-weight:600;font-size:15px;min-height:42px;flex:1}
+.say p.pop{animation:fade .35s}
+</style>
+<header class="hud" id="hud">
+  <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+  <div class="say"><div class="av" aria-hidden="true">🧔</div><p id="say" aria-live="polite"></p></div>
+</header>
+
+<!-- Screen 0: the present -->
+<section class="screen on" id="s0">
+<style>
+#s0{text-align:center;padding-top:6vh}
+.tagline{display:inline-block;border:3px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:8px;font-weight:800;letter-spacing:.16em;font-size:12px;text-transform:uppercase}
+#s0 h1{font-size:clamp(40px,13vw,58px);margin:20px 0 6px;text-shadow:0 4px 0 var(--tomato)}
+#s0 .to{margin:0;color:#ffffffcc}
+.gift{position:relative;width:200px;height:190px;margin:26px auto 18px}
+.gift .box{position:absolute;bottom:0;left:14px;right:14px;height:118px;background:var(--tomato);border-radius:6px 6px 14px 14px;box-shadow:0 8px 0 #a3205f}
+.gift .box::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:var(--gold)}
+.gift .lid{position:absolute;top:34px;left:0;right:0;height:50px;background:#ff7ab8;border-radius:10px;transition:transform .7s cubic-bezier(.3,1.7,.5,1);z-index:2;box-shadow:0 5px 0 #a3205f}
+.gift .lid::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:var(--gold)}
+.gift .bow{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:56px;z-index:3}
+.gift.open .lid{transform:translateY(-90px) rotate(-22deg)}
+.gift:not(.open){animation:jig 2.2s infinite}
+@keyframes jig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-4deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-3deg)}94%{transform:rotate(2deg)}}
+.reveal{display:none;margin:0 auto;max-width:34ch}
+.reveal.on{display:block;animation:fade .6s}
+.reveal h2{font-size:28px;color:var(--gold);margin-bottom:10px}
+.reveal p{margin:0 0 6px;font-size:18px;font-weight:600}
+</style>
+<div class="tagline">A present for Bryony</div>
+<h1>Merry Christmas, Bryony!</h1>
+<p class="to">From your brother (your favourite family member)</p>
+<div class="gift" id="gift"><div class="lid"><span class="bow" aria-hidden="true">🎀</span></div><div class="box"></div></div>
+<div class="reveal" id="reveal">
+  <h2>One shopping trip. Chauffeured.</h2>
+  <p>Your brother drives. You pick the day. He buys you something you actually want.</p>
+</div>
+<div class="dock"><button class="btn" id="open">Open your present</button></div>
+</section>
+
+<!-- Screen 1: find your driver -->
+<section class="screen" id="s1">
+<style>
+#s1{text-align:center;padding-top:5vh}
+#s1 h2{font-size:32px;margin-bottom:6px}
+#s1 .sub{margin:0 0 18px;color:#ffffffcc;min-height:24px;font-weight:600}
+.road{position:relative;height:84px;margin:10px -16px 16px;overflow:hidden;background:#2a1648;border-top:4px solid #ffffff33;border-bottom:4px solid #ffffff33}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;background:repeating-linear-gradient(90deg,var(--gold) 0 30px,transparent 30px 60px);animation:lane 1s linear infinite}
+@keyframes lane{to{background-position:-60px 0}}
+.road .car{position:absolute;top:14px;left:-70px;font-size:50px;line-height:1;animation:drive 3.2s ease-in-out infinite;transform:scaleX(-1)}
+@keyframes drive{0%{left:-70px}100%{left:calc(100% + 20px)}}
+.driver{display:none;background:var(--paper);color:#2a2018;border-radius:22px;padding:18px;text-align:left;gap:14px;align-items:center}
+.driver.on{display:flex;animation:fade .5s}
+.driver .pic{flex:none;width:68px;height:68px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:40px;border:4px solid #2a2018}
+.driver small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7b6a55}
+.driver b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.1;margin:2px 0}
+.driver .stars{color:#e89a00;letter-spacing:.1em}
+.driver .stars i{font-style:normal;color:#7b6a55;font-size:12px;letter-spacing:0}
+</style>
+<h2>Finding your driver…</h2>
+<p class="sub" id="finding"></p>
+<div class="road" aria-hidden="true"><span class="car">🚗</span></div>
+<div class="driver" id="driver"><div class="pic" aria-hidden="true">🧔</div><div><small>Your driver</small><b>Your brother</b><span class="stars">★★★★★ <i>rated by himself</i></span><br><span style="font-size:14px">Arrives: whenever you say.<br>Complaints: none.</span></div></div>
+<div class="dock"><button class="btn" id="tos" disabled>Choose a date</button></div>
+</section>
+
+<!-- Screen 2: date -->
+<section class="screen" id="s2">
+<style>
+.cal{background:var(--pine2);border-radius:22px;padding:12px}
+.cal .dow,.cal .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{margin-bottom:6px;text-align:center;font-size:12px;font-weight:800;color:#ffffff88}
+.day{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:#ffffff14;font-weight:800;font-size:16px;min-width:0;padding:0}
+.day small{position:absolute;top:2px;left:0;right:0;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mint)}
+.day.off{background:transparent;color:#ffffff44}
+.day[aria-pressed="true"]{background:var(--gold);color:#3a2a00;box-shadow:0 0 0 4px #ffc83d44;animation:pulse .5s}
+.day[aria-pressed="true"] small{color:#3a2a00}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ffc83d22}}
+.pick{margin:14px 0 0;text-align:center;font-family:var(--display);font-size:24px;min-height:30px;color:var(--gold)}
+</style>
+<div class="head"><small>Step 1 of 3</small><h2>Pick your day</h2></div>
+<div class="cal"><div class="dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="days" id="days"></div></div>
+<div class="pick" id="pickdate">Tap a day</div>
+<div class="dock"><button class="btn" id="todate" disabled>That's the day</button></div>
+</section>
+
+<!-- Screen 3: time -->
+<section class="screen" id="s3">
+<style>
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;border:3px solid transparent;border-radius:20px;background:var(--pine2);padding:14px 16px;min-width:0}
+.opt[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 5px #ffc83d30}
+.opt .ic{flex:none;font-size:34px;line-height:1;width:44px;text-align:center}
+.opt b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1}
+.opt span.d{display:block;font-size:14px;color:#ffffffbb;margin-top:2px}
+</style>
+<div class="head"><small>Step 2 of 3</small><h2>What time is pick-up?</h2></div>
+<div class="opts" id="times"></div>
+<div class="dock"><button class="btn alt back" data-back="2">Back</button><button class="btn" id="totime" disabled>Sorted</button></div>
+</section>
+
+<!-- Screen 4: pit stops -->
+<section class="screen" id="s4">
+<style>
+.q{margin:0 0 18px}
+.q h3{font-family:var(--display);font-weight:400;font-size:21px;margin:0 0 8px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;border:3px solid transparent;border-radius:16px;background:var(--pine2);padding:12px;text-align:left;font-weight:800;font-size:15px;min-width:0}
+.chip .ic{font-size:26px;line-height:1}
+.chip[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 4px #ffc83d30}
+</style>
+<div class="head"><small>Step 3 of 3</small><h2>Your pit stops</h2></div>
+<div class="q"><h3>Drink stop</h3><div class="chips" id="q-drink"></div></div>
+<div class="q"><h3>Snack stop</h3><div class="chips" id="q-snack"></div></div>
+<div class="q"><h3>Shopping style</h3><div class="chips" id="q-mode"></div></div>
+<div class="dock"><button class="btn alt back" data-back="3">Back</button><button class="btn" id="tostops" disabled>Book it</button></div>
+</section>
+
+<!-- Screen 5: ticket -->
+<section class="screen" id="s5">
+<style>
+.ticket-wrap{text-align:center}
+.ticket-wrap h2{font-size:34px;margin:8px 0 4px}
+.ticket-wrap .lead{margin:0 0 16px;color:#ffffffcc}
+.ticket{background:var(--paper);color:#2a2018;border-radius:20px;text-align:left;overflow:hidden}
+.ticket .top{background:var(--tomato);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+.ticket .top span:last-child{font-size:28px}
+.ticket .body{padding:16px 18px;display:grid;gap:12px}
+.ticket .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ticket small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7b6a55}
+.ticket b{display:block;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.15}
+.ticket .cut{position:relative;border-top:3px dashed #2a201840;margin:2px 0}
+.ticket .cut::before,.ticket .cut::after{content:"";position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--pine)}
+.ticket .cut::before{left:-11px}.ticket .cut::after{right:-11px}
+.ticket .stub{padding:12px 18px 18px;display:flex;gap:14px;align-items:center}
+.ticket .stub p{margin:0;font-size:13px;color:#5b4b38}
+.barcode{flex:none;width:92px;height:46px;background:repeating-linear-gradient(90deg,#2a2018 0 2px,transparent 2px 5px,#2a2018 5px 6px,transparent 6px 9px,#2a2018 9px 12px,transparent 12px 14px)}
+.stamp{display:inline-block;border:3px solid var(--tomato);color:var(--tomato);padding:3px 10px;border-radius:6px;font-weight:800;letter-spacing:.1em;transform:rotate(-6deg);font-size:15px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts .btn{flex:1;padding:14px 10px;font-size:15px}
+.note{margin:12px 0 0;min-height:22px;font-weight:600;color:var(--mint)}
+</style>
+<div class="ticket-wrap">
+  <h2>You're booked!</h2>
+  <p class="lead">One chauffeured shopping trip. Paid for. Screenshot this.</p>
+  <div class="ticket">
+    <div class="top"><span>Shopping trip</span><span aria-hidden="true">🚗</span></div>
+    <div class="body">
+      <div class="row2"><div><small>Date</small><b id="tdate"></b></div><div><small>Pick-up</small><b id="ttime"></b></div></div>
+      <div class="row2"><div><small>Driver</small><b>Your brother</b></div><div><small>Fare</small><b>£0.00</b></div></div>
+      <div class="row2"><div><small>Drink stop</small><b id="tdrink"></b></div><div><small>Snack stop</small><b id="tsnack"></b></div></div>
+      <div><small>Style</small><b id="tmode"></b></div>
+      <div><small>Included</small><b style="font-size:17px">Door to door lift, bag carrying, and one thing you actually want, bought by your brother.</b></div>
+      <div><span class="stamp">PAID BY BROTHER</span></div>
+    </div>
+    <div class="cut"></div>
+    <div class="stub"><div class="barcode" aria-hidden="true"></div><p>No refunds. Cancellation fee: one hug.</p></div>
+  </div>
+  <div class="acts"><button class="btn" id="copy">Send to my brother</button><button class="btn alt" id="cancel">Cancel</button></div>
+  <div class="note" id="note" aria-live="polite"></div>
+  <div class="acts"><button class="btn alt" id="again" style="background:transparent;color:var(--snow);box-shadow:none;border:2px solid #ffffff55">Book again</button></div>
+</div>
+</section>
+
+</div>
+
+<script>
+/* Edit these to personalise the card. */
+const CFG={
+  sister:"Bryony",
+  times:[
+    {ic:"🌅",n:"Early bird, 10am",d:"Brother will be grumpy. Brother will come.",v:"10:00am"},
+    {ic:"🥪",n:"Civilised, 12 noon",d:"Lunch first. Very sensible.",v:"12 noon"},
+    {ic:"☀️",n:"Afternoon, 2pm",d:"Plenty of time to shop, none to escape.",v:"2:00pm"},
+    {ic:"🛏️",n:"Whenever you're up",d:"He'll wait outside with the engine running.",v:"When you're up"}
+  ],
+  drink:[{ic:"🍵",n:"Matcha"},{ic:"☕",n:"Coffee"},{ic:"🍵☕",n:"Both, obviously"},{ic:"🥛",n:"Hot chocolate"}],
+  snack:[{ic:"🍪",n:"Something sweet"},{ic:"🥨",n:"Something salty"},{ic:"🍿",n:"All of them"},{ic:"🎁",n:"Surprise me"}],
+  mode:[{ic:"🛍️",n:"Browse for hours"},{ic:"💨",n:"Hit and run"},{ic:"🌪️",n:"Chaos mode"}]
+};
+const REACT={
+  open:"Welcome to your present. Yes, it's me. Yes, I'm driving.",
+  finding:["Searching for nearby brothers…","1 brother found.","Checking he's free… he's free.","Checking he has petrol… probably.","Checking he'll pay… ha, yes."],
+  found:"Driver found. Nobody else was ever in the running.",
+  date:{
+    26:"Boxing Day sales. I'm already in the car. Seatbelt on.",
+    1:"New Year's Day. Brave. I'll be tired. I'll still come.",
+    wk:["Sunday. Shops shut early. I'll hurry you, lovingly.","A weekday? I'll definitely have something on. I'll move it.","A weekday? I'll definitely have something on. I'll move it.","A weekday? I'll definitely have something on. I'll move it.","A weekday? I'll definitely have something on. I'll move it.","Friday. Quiet shops, no queues. Smart.","Saturday. Busy shops, miles to park. Heroic. Fine."]
+  },
+  off:{21:"That one's gone. Time machine not included.",22:"That one's gone. Time machine not included.",23:"That one's gone. Time machine not included.",24:"That's today. I've been wrapping things all evening.",25:"Christmas Day. Closed. Even drivers eat turkey."},
+  time:["Early. I'll need coffee. You'll need to knock loudly.","Lunch first. See, this is why you're my favourite.","Afternoon it is. Plenty of daylight for terrible parking.","Perfect. I'll wait. Text me when you've found your other shoe."],
+  drink:["Matcha. Green and smug. Love it.","Coffee. Classic. I'll hold it while you try things on.","Both. Right. We're doing this properly.","Hot chocolate. Marshmallows are not optional."],
+  snack:["Sweet. Obviously.","Salty. I respect it.","All of them. Brilliant. My wallet is ready.","Surprise it is. Dangerous. I like it."],
+  mode:["Hours. Right. I'll bring a book.","Hit and run. I'll bring the getaway car. It's the car.","Chaos mode. I'm scared and delighted."],
+  book:"Booked. No takebacks. Merry Christmas, Bryony."
+};
+const S={date:null,time:null,drink:null,snack:null,mode:null};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* Snow and confetti */
+const cv=$("#fx"),cx=cv.getContext("2d");let W,H;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",size);size();
+const flakes=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.3+Math.random()*.7,d:Math.random()*6}));
+let bits=[];const COL=["#ff4fa3","#ffc83d","#9bf0c8","#fff7ea","#c9a0ff"];
+function burst(x,y,n=70){if(reduce)return;for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*12,vy:-Math.random()*11-2,s:5+Math.random()*7,c:pick(COL),r:Math.random()*6,vr:(Math.random()-.5)*.5,life:130})}
+function boom(){burst(W/2,H*.5,90);burst(W*.2,H*.4,40);burst(W*.8,H*.4,40)}
+function tick(){
+  cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.8)";
+  for(const f of flakes){f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.4;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.fill()}
+  bits=bits.filter(b=>b.life>0);
+  for(const b of bits){b.vy+=.3;b.x+=b.vx;b.y+=b.vy;b.vx*=.99;b.r+=b.vr;b.life--;cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.globalAlpha=Math.min(1,b.life/30);cx.fillStyle=b.c;cx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);cx.restore()}
+  requestAnimationFrame(tick);
+}
+if(!reduce)tick();
+
+function say(t){const p=$("#say");p.textContent=t;p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop")}
+function go(i){
+  $$(".screen").forEach((s,k)=>s.classList.toggle("on",k===i));
+  $("#hud").classList.toggle("on",i>=2);
+  $$("#steps i").forEach((el,k)=>{el.className=k<i-2?"done":k===i-2?"now":""});
+  scrollTo(0,0);
+}
+$$("[data-back]").forEach(b=>b.onclick=()=>go(+b.dataset.back));
+
+/* Screen 0: open the present */
+$("#open").onclick=async()=>{
+  $("#open").disabled=true;
+  $("#gift").classList.add("open");boom();
+  await wait(700);$("#reveal").classList.add("on");
+  const b=$("#open");b.textContent="Find my driver";b.disabled=false;
+  b.onclick=startFinding;
+};
+
+/* Screen 1: find the driver */
+async function startFinding(){
+  go(1);const f=$("#finding");
+  for(const m of REACT.finding){f.textContent=m;await wait(reduce?400:1000)}
+  f.textContent=REACT.found;$("#driver").classList.add("on");boom();
+  $("#tos").disabled=false;
+}
+$("#tos").onclick=()=>{go(2);say(REACT.open)};
+
+/* Screen 2: date. Grid runs Mon 21 Dec 2026 to Sun 31 Jan 2027. */
+const START=new Date(2026,11,21);
+function dayCell(i){
+  const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+i);
+  const off=i<5;
+  const b=document.createElement("button");
+  b.className="day"+(off?" off":"");b.setAttribute("aria-pressed","false");
+  b.dataset.i=i;
+  const mon=(i===0||d.getDate()===1)?`<small>${d.toLocaleDateString("en-GB",{month:"short"})}</small>`:"";
+  b.innerHTML=`${mon}${d.getDate()}`;
+  b.setAttribute("aria-label",d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+(off?", unavailable":""));
+  return b;
+}
+const daysEl=$("#days");
+for(let i=0;i<42;i++)daysEl.appendChild(dayCell(i));
+function dateOf(i){return new Date(START.getFullYear(),START.getMonth(),START.getDate()+i)}
+function longDate(d){return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
+daysEl.onclick=e=>{
+  const b=e.target.closest(".day");if(!b)return;
+  const i=+b.dataset.i,d=dateOf(i);
+  if(i<5){say(REACT.off[d.getDate()]);return}
+  $$(".day").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  S.date=d;$("#todate").disabled=false;$("#pickdate").textContent=longDate(d);
+  const isNY=d.getMonth()===0&&d.getDate()===1,isBox=d.getMonth()===11&&d.getDate()===26;
+  say(isBox?REACT.date[26]:isNY?REACT.date[1]:REACT.date.wk[d.getDay()]);
+  burst(b.getBoundingClientRect().left+b.offsetWidth/2,b.getBoundingClientRect().top+10,25);
+};
+$("#todate").onclick=()=>{go(3);say("Now the important bit. What time am I knocking?")};
+
+/* Screen 3: time */
+$("#times").innerHTML=CFG.times.map((t,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="ic" aria-hidden="true">${t.ic}</span><span><b>${t.n}</b><span class="d">${t.d}</span></span></button>`).join("");
+$("#times").onclick=e=>{
+  const b=e.target.closest(".opt");if(!b)return;
+  $$("#times .opt").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  S.time=CFG.times[+b.dataset.i];$("#totime").disabled=false;say(REACT.time[+b.dataset.i]);burst(W/2,H*.5,25);
+};
+$("#totime").onclick=()=>{go(4);say("Last bit. Where do we stop for fuel? Yours, not the car's.")};
+
+/* Screen 4: pit stops */
+function chips(id,list,key){
+  const el=$("#q-"+id);
+  el.innerHTML=list.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="false"><span class="ic" aria-hidden="true">${c.ic}</span><span>${c.n}</span></button>`).join("");
+  el.onclick=e=>{
+    const b=e.target.closest(".chip");if(!b)return;
+    $$("#q-"+id+" .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    S[key]=list[+b.dataset.i];say(REACT[key][+b.dataset.i]);
+    $("#tostops").disabled=!(S.drink&&S.snack&&S.mode);
+  };
+}
+chips("drink",CFG.drink,"drink");chips("snack",CFG.snack,"snack");chips("mode",CFG.mode,"mode");
+$("#tostops").onclick=()=>{
+  $("#tdate").textContent=longDate(S.date);$("#ttime").textContent=S.time.v;
+  $("#tdrink").textContent=S.drink.n;$("#tsnack").textContent=S.snack.n;$("#tmode").textContent=S.mode.n;
+  go(5);$("#hud").classList.add("on");$$("#steps i").forEach(el=>el.className="done");
+  say(REACT.book);$("#note").textContent="";boom();setTimeout(boom,900);
+};
+
+/* Screen 5: ticket */
+$("#copy").onclick=async()=>{
+  const txt=`Booking confirmed 🚗\nShopping trip with my favourite driver\n📅 ${longDate(S.date)}\n⏰ ${S.time.v}\n${S.drink.ic} Drink stop: ${S.drink.n}\n${S.snack.ic} Snack stop: ${S.snack.n}\n${S.mode.ic} Style: ${S.mode.n}\nSee you then. Bring the wallet.`;
+  try{await navigator.clipboard.writeText(txt);$("#note").textContent="Copied. Paste it to your brother."}
+  catch(err){$("#note").textContent="Couldn't copy. Screenshot the ticket and send that."}
+};
+$("#cancel").onclick=()=>{$("#note").textContent="Cancellation fee: one hug. Booking restored.";burst(W/2,H*.5,50)};
+$("#again").onclick=()=>{
+  S.date=S.time=S.drink=S.snack=S.mode=null;
+  $$(".day,.opt,.chip").forEach(x=>x.setAttribute("aria-pressed","false"));
+  ["#todate","#totime","#tostops"].forEach(s=>$(s).disabled=true);
+  $("#pickdate").textContent="Tap a day";go(2);say("Changed your mind already? Fine. Pick again.");
+};
+</script>
+</body>
+</html>
